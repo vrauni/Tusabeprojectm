@@ -1,0 +1,35 @@
+name: Render Pro Video Engine
+
+on:
+  repository_dispatch:
+    types: [start-render]
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install FFmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+
+      - name: Install Dependencies
+        run: |
+          cd visualizer
+          npm install
+          npm install puppeteer @supabase/supabase-js
+
+      - name: Run Rendering Engine
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          JOB_ID: ${{ github.event.client_payload.job_id }}
+          APP_URL: ${{ secrets.APP_URL }}
+        run: |
+          node visualizer/cloud-render-engine.js

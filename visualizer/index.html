@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visualizer Pro | Premium Music Experience</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="render-progress.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&family=Inter:wght@400;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Roboto+Mono:wght@400;700&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+    <div id="app">
+        <canvas id="canvas"></canvas>
+
+        <header class="main-header">
+            <h1>Visualizer Pro</h1>
+            <p>Sube tu música y vive la experiencia visual</p>
+        </header>
+
+        <div class="ui-overlay" id="uiOverlay">
+
+            <div class="controls-container">
+                <div class="file-input-wrapper">
+                    <button class="btn btn-primary" id="uploadBtn">
+                        <span class="icon">📁</span> Cargar Canción
+                    </button>
+                    <input type="file" id="audioFile" accept="audio/*" hidden>
+                </div>
+
+                <div class="playback-controls" id="playbackControls" style="display: none;">
+                    <div class="song-info">
+                        <span id="songName">Sin música cargada</span>
+                    </div>
+
+                    <div class="seek-bar-container">
+                        <span class="time-label" id="currentTime">0:00</span>
+                        <input type="range" id="seekBar" value="0" step="0.1" class="seek-bar">
+                        <span class="time-label" id="totalTime">0:00</span>
+                    </div>
+
+                    <div class="main-buttons">
+                        <button class="btn btn-round" id="prevPreset" title="Anterior Preset">
+                            <span class="icon">⏮</span>
+                        </button>
+                        <button class="btn btn-play-large" id="playPauseBtn">
+                            <span class="icon" id="playPauseIcon">▶</span>
+                        </button>
+                        <button class="btn btn-round" id="nextPreset" title="Siguiente Preset">
+                            <span class="icon">⏭</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="extra-controls">
+                    <button class="btn btn-icon" id="recordBtn" title="Grabar Pantalla (Manual)">🔴</button>
+                    <button class="btn btn-icon" id="autoDownloadBtn"
+                        title="Auto Descarga (Reinicia y Graba Todo)">🎬</button>
+                    <button class="btn btn-icon" id="offlineRenderBtn" title="Render Offline (Sin Lag)">🎞️</button>
+                    <button class="btn btn-icon" id="pythonRenderBtn" title="Render con Python (4K)">🐍</button>
+                    <button class="btn btn-icon" id="supabaseRenderBtn" title="Render en la Nube (Supabase)">☁️</button>
+                    <button class="btn btn-icon" id="fullscreenBtn" title="Pantalla Completa">⛶</button>
+                    <div class="preset-selector">
+                        <select id="presetSelect">
+                            <option value="">Cargando presets...</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="metadata-fullscreen" id="metadataOverlay">
+            <div class="album-art-container">
+                <img id="albumArt" src="" alt="" style="display: none;">
+                <div id="albumArtPlaceholder" class="art-placeholder">🎵</div>
+            </div>
+            <div class="song-meta">
+                <h2 id="metaTitle">Título de la Canción</h2>
+                <h3 id="metaArtist">Artista</h3>
+            </div>
+        </div>
+
+        <div id="lyricsOverlay" class="lyrics-overlay"></div>
+        <button id="editLyricsBtn" class="edit-lyrics-btn" title="Personalizar Letras">
+            <span class="icon">✨</span>
+        </button>
+
+        <div class="visual-hint" id="visualHint">
+            Haz clic en cualquier lugar para alternar los controles o pulsa 'F' para pantalla completa
+        </div>
+
+        <div class="metadata-editor" id="metadataEditor">
+            <div class="editor-content">
+                <h2>✏️ Editar Metadatos</h2>
+                <p class="editor-subtitle">Personaliza la información de tu canción</p>
+
+                <div class="cover-upload-section">
+                    <div class="cover-preview" id="coverPreview">
+                        <img id="coverPreviewImg" src="" alt="" style="display: none;">
+                        <div id="coverPreviewPlaceholder" class="preview-placeholder">🎵</div>
+                    </div>
+                    <div class="upload-controls">
+                        <label for="editCover" class="btn btn-secondary">
+                            <span class="icon">🖼️</span> Cambiar Portada
+                        </label>
+                        <input type="file" id="editCover" accept="image/*" hidden>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="editTitle">Título</label>
+                    <input type="text" id="editTitle" placeholder="Nombre de la canción">
+                </div>
+
+                <div class="form-group">
+                    <label for="editArtist">Artista</label>
+                    <input type="text" id="editArtist" placeholder="Nombre del artista">
+                </div>
+
+                <div class="form-group">
+                    <label for="lrcFile">Archivo de Letras (.lrc)</label>
+                    <div class="editor-row">
+                        <input type="file" id="lrcFile" accept=".lrc" class="flex-1">
+                        <button id="openSyncEditor" class="btn btn-secondary" style="margin-top: 0;">
+                            <span class="icon">⏱️</span> Editar Sincronización
+                        </button>
+                    </div>
+                    <p class="input-hint">Opcional: Sube un archivo sincronizado o edita el actual</p>
+                </div>
+
+                <div class="editor-row">
+                    <div class="form-group flex-1">
+                        <label for="lyricsStyle">Estilo de Letra</label>
+                        <select id="lyricsStyle">
+                            <option value="minimal">Minimalista (Blanco)</option>
+                            <option value="neon">Neon Glow (Cian)</option>
+                            <option value="gold">Oro Premium</option>
+                            <option value="glass">Glassmorphism</option>
+                        </select>
+                    </div>
+                    <div class="form-group flex-1">
+                        <label for="lyricsFont">Tipografía</label>
+                        <select id="lyricsFont">
+                            <option value="'Outfit', sans-serif">Outfit (Moderna)</option>
+                            <option value="'Inter', sans-serif">Inter (Limpia)</option>
+                            <option value="'Playfair Display', serif">Playfair (Elegante)</option>
+                            <option value="'Roboto Mono', monospace">Roboto Mono (Tech)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="editor-row">
+                    <div class="form-group flex-1">
+                        <label for="lyricsSize">Tamaño de Fuente: <span id="sizeVal">65</span>px</label>
+                        <input type="range" id="lyricsSize" min="40" max="100" value="65">
+                    </div>
+                    <div class="form-group flex-1">
+                        <label for="glowIntensity">Intensidad Brillo: <span id="glowVal">25</span>px</label>
+                        <input type="range" id="glowIntensity" min="0" max="60" value="25">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Color Temático</label>
+                    <div class="color-presets">
+                        <button class="color-dot active" data-color="#ffffff" style="background: #ffffff;"></button>
+                        <button class="color-dot" data-color="#00ffff" style="background: #00ffff;"></button>
+                        <button class="color-dot" data-color="#ffd700" style="background: #ffd700;"></button>
+                        <button class="color-dot" data-color="#ff00ff" style="background: #ff00ff;"></button>
+                        <button class="color-dot" data-color="#ff4d4d" style="background: #ff4d4d;"></button>
+                    </div>
+                </div>
+
+                <button class="btn btn-primary btn-large" id="saveMetadata">
+                    <span class="icon">▶</span> Guardar y Reproducir
+                </button>
+            </div>
+        </div>
+
+        <div class="recording-status" id="recordingStatus">
+            <span class="dot"></span> GRABANDO
+        </div>
+
+        <div id="countdownOverlay" class="countdown-overlay">
+            <div id="countdownNumber" class="countdown-number"></div>
+        </div>
+
+        <!-- Offline Render Progress -->
+        <div id="renderProgress" class="render-progress">
+            <div class="progress-content">
+                <h3>🎞️ Procesando Video Offline...</h3>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <p id="progressText">Preparando...</p>
+                <p id="progressTime">Tiempo estimado: calculando...</p>
+                <button class="btn btn-secondary" id="cancelRender">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- LRC Sync Editor Modal -->
+    <div id="syncEditorModal" class="metadata-editor">
+        <div class="editor-content" style="max-width: 800px; width: 90%;">
+            <div class="editor-header">
+                <h2>Sincronización de Letras</h2>
+                <p class="editor-subtitle">Ajusta los tiempos para que encajen perfectamente con la música</p>
+            </div>
+
+            <div class="sync-tools-header">
+                <div class="current-playback-info">
+                    <span class="label">Tiempo Actual:</span>
+                    <span id="syncCurrentTime" class="time-val">0:00</span>
+                </div>
+                <div class="global-offset-tool">
+                    <label>Ajuste Global (ms):</label>
+                    <input type="number" id="globalOffsetInput" value="0" step="50">
+                    <button id="applyGlobalOffset" class="btn btn-secondary btn-small">Aplicar</button>
+                    <button id="autoSyncNext" class="btn btn-primary btn-small"
+                        title="Presiona cuando escuches la siguiente línea">
+                        Siguiente Línea
+                    </button>
+                </div>
+            </div>
+
+            <div id="lrcLinesList" class="lrc-lines-list">
+                <!-- Lines will be injected here -->
+                <div class="empty-lyrics-hint">Sube un archivo .lrc primero para editar la sincronización</div>
+            </div>
+
+            <div class="editor-row" style="margin-top: 2rem; gap: 1rem;">
+                <button id="closeSyncEditor" class="btn btn-secondary flex-1">Cancelar</button>
+                <button id="saveSyncChanges" class="btn btn-primary btn-large flex-1" style="margin-top: 0;">Guardar
+                    Cambios</button>
+            </div>
+        </div>
+    </div>
+
+
+    <script src="./jsmediatags.min.js"></script>
+    <script type="module" src="main.js"></script>
+</body>
+
+</html>

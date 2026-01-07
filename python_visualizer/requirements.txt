@@ -1,0 +1,11 @@
+pygame
+numpy
+scipy
+librosa
+moviepy
+Pillow
+sounddevice
+soundfile
+flask
+flask-cors
+playwright

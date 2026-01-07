@@ -1,0 +1,11 @@
+
+--- Render Error at Mon Jan  5 15:11:01 2026 ---
+Traceback (most recent call last):
+  File "C:\Users\Brauny Veloz\OneDrive\Escritorio\projectm-master\python_visualizer\main.py", line 112, in start_render
+    renderer.render(output_file)
+  File "C:\Users\Brauny Veloz\OneDrive\Escritorio\projectm-master\python_visualizer\renderer.py", line 97, in render
+    raise e
+  File "C:\Users\Brauny Veloz\OneDrive\Escritorio\projectm-master\python_visualizer\renderer.py", line 72, in render
+    audio_clip = AudioFileClip(self.analyzer.audio_path)
+                               ^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'AudioAnalyzer' object has no attribute 'audio_path'
